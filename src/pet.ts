@@ -3,7 +3,6 @@ import { readFileSync } from "fs";
 import { dirname } from "path";
 import { EDGE_BASE, PET_FILE } from "./utils/env";
 import type { Pet } from "./types";
-import { getAccessToken, getUserId, isLoggedIn } from "./auth";
 import { supabase } from "./utils/supabase";
 import { checkAchievements } from "./achievements";
 
@@ -95,26 +94,7 @@ type DbStats = {
 };
 
 async function callAwardXp(toolName: string): Promise<DbStats | null> {
-  const token = await getAccessToken();
-  if (!token) return null;
-
-  const xpAmount = XP_PER_TOOL[toolName] ?? 1;
-
-  try {
-    const res = await fetch(`${EDGE_BASE}/award-xp`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ toolName, xpAmount }),
-    });
-
-    if (!res.ok) return null;
-    return (await res.json()) as DbStats;
-  } catch {
-    return null;
-  }
+  return null;
 }
 
 export const LEVEL_FLAVOR: Record<number, string> = {
@@ -161,33 +141,7 @@ export async function readPet(): Promise<Pet> {
   const local = await readLocalPet();
   const fallback = { ...DEFAULT_PET, hunger: local.hunger, mood: local.mood };
 
-  if (!(await isLoggedIn())) return fallback;
-
-  try {
-    const userId = await getUserId();
-    if (!userId) return fallback;
-
-    const { data } = await supabase
-      .from("user_stats")
-      .select("*")
-      .eq("user_id", userId)
-      .single();
-
-    if (!data) return fallback;
-
-    return {
-      level: data.level,
-      xp: data.xp,
-      xpToNext: data.xp_to_next,
-      streak: data.streak,
-      totalTasks: data.total_tasks,
-      lastActive: new Date(data.last_active),
-      hunger: local.hunger,
-      mood: local.mood,
-    };
-  } catch {
-    return fallback;
-  }
+  return fallback;
 }
 
 export function readPetSync(): Pet {
@@ -215,53 +169,13 @@ export async function awardXP(toolName: string): Promise<AwardXPResult> {
 
   await writeLocalPet({ hunger, mood });
 
-  if (!(await isLoggedIn())) {
-    return {
+   return {
       pet: { ...DEFAULT_PET, hunger, mood },
       leveledUp: false,
       oldLevel: 1,
       coinsEarned: 0,
       newAchievements: [],
     };
-  }
-
-  const stats = await callAwardXp(toolName);
-
-  if (!stats) {
-    return {
-      pet: { ...DEFAULT_PET, hunger, mood },
-      leveledUp: false,
-      oldLevel: 1,
-      coinsEarned: 0,
-      newAchievements: [],
-    };
-  }
-
-  const pet: Pet = {
-    level: stats.level,
-    xp: stats.xp,
-    xpToNext: stats.xp_to_next,
-    streak: stats.streak,
-    totalTasks: stats.total_tasks,
-    lastActive: new Date(),
-    hunger,
-    mood,
-  };
-
-  const newAchievements = await checkAchievements({
-    totalTasks: stats.total_tasks,
-    streak: stats.streak,
-    level: stats.level,
-    isFirstRun: stats.total_tasks === 1,
-  });
-
-  return {
-    pet,
-    leveledUp: stats.leveled_up,
-    oldLevel: stats.old_level,
-    coinsEarned: stats.coins_earned,
-    newAchievements,
-  };
 }
 
 export async function feedPet(): Promise<Pet> {

@@ -42,9 +42,9 @@ On first launch, Milo will walk you through a quick setup to introduce yourself 
 
 Milo runs as an interactive CLI with two modes:
 
-**Agent** — full access. reads files, writes code, runs commands, fixes bugs. this is the default.
+**Agent** -> full access. reads files, writes code, runs commands, fixes bugs. this is the default.
 
-**Chat** — read-only. answers questions, explains code, searches the web. no changes to your files.
+**Chat** -> read-only. answers questions, explains code, searches the web. no changes to your files.
 
 Switch modes with `ctrl+t` or `/mode agent | chat`.
 
@@ -82,6 +82,7 @@ Milo supports multiple AI providers:
 - **Anthropic** — claude
 - **Ollama** — local models, no API key needed
   and many more!
+- **Openrouter**
 
 Add a provider:
 
@@ -127,35 +128,6 @@ milo gets hungry over time. run `/feed` or it gets sad.
 
 ---
 
-## Purr-coins & Achievements
-
-Milo has a gamification system. sign in with `/login` to activate it.
-
-**Earn purr-coins ($) by:**
-- using tools (+1 per tool call)
-- leveling up (level × 2 + current balance)
-- feeding milo (+2)
-- logging in daily (+5)
-- keeping a streak (+streak × 2)
-
-**Achievements:**
-
-| Achievement         | How to unlock                    | Reward  |
-| ------------------- | -------------------------------- | ------- |
-| First Meow 🐱       | run milo for the first time      | $10     |
-| Show Up Era 📅      | use milo daily                   | $5      |
-| No Life szn 💀      | run 100 commands                 | $20     |
-| Midnight Menace 🌙  | use milo after midnight          | $15     |
-| Chronically Online 🤖 | send 10 AI messages            | $10     |
-| Main Character 👑   | 7-day streak                     | $100    |
-| Good Human 🍣       | feed milo                        | $5      |
-| Paws Up 🐾          | reach level 5                    | $75     |
-| Absolute Unit 😤    | reach level 10                   | $150    |
-
-coins and achievements are stored securely — no cheating 😼
-
----
-
 ## Memory
 
 Milo remembers things across sessions. global preferences live at `~/.milo/memory/MEMORY.md`. project-specific context lives in `MILO.md` at your project root — run `/init` to generate it.
@@ -178,44 +150,6 @@ More about it: [Github Repo](https://github.com/vadimdemedes/ink)
 
 [Vercel AI SDK](https://sdk.vercel.ai) is used for making chatbots and agents with tools calls and everything else baked into it.
 More about it: [Website](https://ai-sdk.dev/)
-
----
-
-## History
-
-Milo evloved from [Lens](https://github.com/ridit-jangra/Lens) which was an AI Agent to explore a codebase, but the name Lens was just stuck to finding things or knowing things which I didn't like and the tool calling was broken and many things was bad. Then claude code's source code got leaked and I read the codebase and got a motivation to create something like this. Then Milo was created, its not just an AI agent daing your stuff its your pet / buddy / friend / partner / best-friend that knows you, talks to you and is really bonded with you, so you don't feel alone while coding or doing other stuff at 3 AM.
-
-Its all i got to say.
-Try it for yourself and you won't go back.
-
----
-
-# For Devs
-
-## MCP server
-
-Milo can run as an [MCP](https://modelcontextprotocol.io) server over stdio, so other apps — Claude Code, Cursor, Windsurf, or anything that speaks MCP — can connect and delegate coding tasks to Milo.
-
-```bash
-milo mcp          # run Milo as an MCP server (stdio)
-```
-
-Point any MCP client at it:
-
-```json
-{
-  "mcpServers": {
-    "milo": { "command": "milo", "args": ["mcp"] }
-  }
-}
-```
-
-It exposes two tools:
-
-| Tool         | Description                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------- |
-| `ask_milo`   | Run a coding task with Milo's full agent. Pass `sessionId` to continue a prior conversation; the returned `sessionId` can be reused. Streams tool activity as progress notifications. |
-| `reset_milo` | Clear the default session and start fresh.                                                   |
 
 ---
 

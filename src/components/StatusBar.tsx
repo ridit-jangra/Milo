@@ -7,8 +7,6 @@ import { bullet, coin, diamond, star } from "../icons";
 import { readPet, getStageColor, getPetStage, type PetStage } from "../pet";
 import type { Pet } from "../types";
 import Spinner from "ink-spinner";
-import { getBalance } from "../wallet";
-import { isLoggedIn } from "../auth";
 
 type Props = {
   model: string;
@@ -35,7 +33,6 @@ export function StatusBar({
 }: Props): React.ReactNode {
   const { columns } = useTerminalSize();
   const [pet, setPet] = useState<Pet | null>(null);
-  const [coins, setCoins] = useState<number | null>(null);
 
   useEffect(() => {
     // load pet
@@ -43,26 +40,10 @@ export function StatusBar({
       .then(setPet)
       .catch(() => {});
 
-    // load coins if logged in
-    isLoggedIn().then((loggedIn) => {
-      if (!loggedIn) return;
-      getBalance()
-        .then(setCoins)
-        .catch(() => {});
-    });
-
     const interval = setInterval(() => {
       readPet()
         .then(setPet)
         .catch(() => {});
-
-      // refresh coins every 5s too
-      isLoggedIn().then((loggedIn) => {
-        if (!loggedIn) return;
-        getBalance()
-          .then(setCoins)
-          .catch(() => {});
-      });
     }, 5000);
 
     return () => clearInterval(interval);
@@ -111,12 +92,6 @@ export function StatusBar({
               <Text color={getTheme().warning}>{diamond}</Text>
               <Text color={getTheme().secondary}>{xpPart}</Text>
             </Box>
-            {coins !== null && (
-              <Box>
-                <Text color={getTheme().money}>{coin}</Text>
-                <Text color={getTheme().money}>{coins}</Text>
-              </Box>
-            )}
           </>
         )}
       </Box>

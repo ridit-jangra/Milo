@@ -9,15 +9,6 @@ program
   .description("tiny cat. big code.")
   .version(version, "-v, --version", "display current version");
 
-program
-  .command("mcp")
-  .description("run milo as an MCP server over stdio")
-  .action(async () => {
-    const { mcp } = await import("./server/mcp");
-    await mcp();
-  });
-
-// default — no command = launch REPL
 if (process.argv.length <= 2) {
   const { render } = await import("ink");
   const { default: REPL } = await import("./screens/REPL");
